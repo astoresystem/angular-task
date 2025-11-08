@@ -1,0 +1,15 @@
+{
+  "app": {
+    "switchLanguage": "Language",
+    "goBackToList": "Go back to list",
+    "synchronize": "Synchronize"
+  },
+  "user": {
+    "name": "Username",
+    "protectedProjects": "Projects"
+  },
+  "favorite": {
+    "add": "Add to favorites",
+    "remove": "Remove from Favorite"
+  }
+}

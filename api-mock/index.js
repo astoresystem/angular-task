@@ -30,19 +30,28 @@ wss.on('connection', (ws) => {
 
   ws.on('message', (res) => {
     const msg = JSON.parse(res)
-    console.log(msg)
-    if (msg.type === 'SynchronizeUser' && msg.payload >= 0) {
-      MOCK_USERS[msg.payload] = {
-        ...MOCK_USERS[msg.payload],
-        protectedProjects: MOCK_USERS[msg.payload].protectedProjects + Math.floor(Math.random() * 10)
-      }
-
-      ws.send(JSON.stringify({
-        type: 'SynchronizeUserFinished',
-        payload: MOCK_USERS[msg.payload]
-      }))
-    }
     console.log(`Received from client: ${msg}`);
+
+    if (msg.type === 'SynchronizeUser' && typeof msg.payload === 'number' && msg.payload > 0) {
+      const idx = (msg.payload - 1);
+      if (MOCK_USERS[idx]) {
+        MOCK_USERS[idx] = {
+          ...MOCK_USERS[idx],
+          protectedProjects: MOCK_USERS[idx].protectedProjects + Math.floor(Math.random() * 10)
+        }
+
+        ws.send(JSON.stringify({
+          type: 'SynchronizeUserFinished',
+          payload: MOCK_USERS[idx]
+        }))
+      } else {
+        ws.send(JSON.stringify({
+          type: 'SynchronizeUserFailed',
+          payload: idx
+        }))
+      }
+    }
+
   });
 
   ws.on('close', () => {
@@ -70,11 +79,10 @@ const MOCK_USERS = Array.from({ length: MAX_USER_AMOUNT }).map((_, idx) => ({
 }));
 
 restApp.get('/users', (req, res) => {
-  let { filter, role, sort, page = 1, pageSize = 10 } = req.query;
-  page = Number(page) || 1;
-  pageSize = Number(pageSize) || 10;
+  let { filter, role, sort } = req.query;
 
   let results = [...MOCK_USERS];
+
 
   if (filter) {
     const term = filter.toLowerCase();
@@ -104,14 +112,10 @@ restApp.get('/users', (req, res) => {
   }
 
   const total = results.length;
-  const start = (page - 1) * pageSize;
-  results = results.slice(start, start + pageSize);
 
   res.json({
     results,
-    total,
-    page,
-    pageSize
+    total
   });
 });
 

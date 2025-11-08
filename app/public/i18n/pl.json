@@ -1,0 +1,15 @@
+{
+  "app": {
+    "switchLanguage": "Język",
+    "goBackToList": "Powrót do listy",
+    "synchronize": "Synchronizuj"
+  },
+  "user": {
+    "name": "Nazwa użyszkodnika",
+    "protectedProjects": "Projekty"
+  },
+  "favorite": {
+    "add": "Polub",
+    "remove": "Odlub"
+  }
+}
