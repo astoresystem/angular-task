@@ -1,0 +1,62 @@
+<div>
+  <form class="filter-container" (keydown.enter)="$event.preventDefault()">
+
+    <mat-form-field appearance="outline">
+      <mat-label>Search</mat-label>
+      <input type="text" matInput [formControl]="filterControls.filter" data-tid="filter-input"
+             [placeholder]="'type to search...'">
+      @if(filterControls.filter.value) {
+        <button type="button" matSuffix mat-icon-button (click)="filterControls.filter.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Role</mat-label>
+      <mat-select [formControl]="filterControls.role" data-tid="select-role">
+        <mat-option> -</mat-option>
+        @for (role of roles; track $index) {
+          <mat-option [value]="role"> {{ role }}</mat-option>
+        }
+      </mat-select>
+
+    </mat-form-field>
+  </form>
+
+  <table mat-table [dataSource]="users" class="mat-elevation-z8" matSort>
+
+    <ng-container matColumnDef="isFavorite">
+      <th mat-header-cell *matHeaderCellDef> Favorite</th>
+      <td mat-cell *matCellDef="let user">
+        <mat-icon [fontIcon]="((favoriteUsers$ | async)??[] | inArrayPipe : user.id) ? 'favorite' : 'favorite_border'"></mat-icon>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> Name</th>
+      <td mat-cell *matCellDef="let user" (click)="userDetails(user)">
+        {{ user.name }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="role">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> Role</th>
+      <td mat-cell *matCellDef="let user"> {{ user.role }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="protectedProjects">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> Protected projects</th>
+      <td mat-cell *matCellDef="let user"> {{ user.protectedProjects }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="['isFavorite', 'name', 'role', 'protectedProjects']"></tr>
+    <tr mat-row *matRowDef="let row; columns: ['isFavorite', 'name', 'role', 'protectedProjects'];"></tr>
+
+  </table>
+
+  <mat-paginator [pageSizeOptions]="[3, 5, 12]"
+                 showFirstLastButtons
+                 aria-label="Select page of periodic elements">
+  </mat-paginator>
+</div>

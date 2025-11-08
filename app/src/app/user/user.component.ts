@@ -1,74 +1,83 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core'
-import {WebsocketService} from '../services/websocket.service'
-import {Router} from '@angular/router'
-import {combineLatest, Subscription, tap} from 'rxjs'
-import {userReducer} from 'app/store/store.reducer'
-import {Store} from '@ngrx/store'
-import {addUserToFavorite, removeUserFromFavorite, setCurrentUser} from 'app/store/store.actions'
-import {selectCurrentUser, selectFavoriteUsers} from 'app/store/store.selectors'
-import {CommonModule} from '@angular/common'
+import { Component, Input, OnDestroy, OnInit, signal } from '@angular/core'
+import { WebsocketService, WsMsg } from '../services/websocket.service'
+import { Router } from '@angular/router'
+import { Subscription, tap } from 'rxjs'
+import { Store } from '@ngrx/store'
+import { addUserToFavorite, removeUserFromFavorite, setCurrentUser } from 'app/user/user-store/user-store.actions'
+import { selectCurrentUser, selectFavoriteUsers } from 'app/user/user-store/user-store.selectors'
+import { CommonModule } from '@angular/common'
+import { UserService } from './user.service';
+import { UserModel } from './user.model';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-user',
   templateUrl: 'user.component.html',
   styleUrls: ['user.component.scss'],
-  imports: [CommonModule],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [
+    CommonModule,
+    TranslatePipe
+  ],
+  standalone: true
 })
-export class UserComponent {
-  userName!: any
-  protectedProjects: any = 0
-  projectsSub!: Subscription
-  userId!: any
-  user: any
+export class UserComponent implements OnInit, OnDestroy {
+  user: UserModel = {} as UserModel
+  @Input() id!: UserModel['id']
+  isFavorite = signal<boolean>(false)
 
-  user$ = this.store.select(selectCurrentUser).subscribe(user => {
-    //@ts-ignore
-    this.userName = user.name
-    //@ts-ignore
-    this.protectedProjects = user.protectedProjects
-    //@ts-ignore
-    this.userId = user.id
-    //@ts-ignore
-    this.user = user
-  })
 
-  favoriteUsers$ = this.store.select(selectFavoriteUsers)
+  favoriteUsers$ = this.store.select(selectFavoriteUsers).pipe(
+    tap(favoriteUsers => this.isFavorite.set(this.isUserFavorite(favoriteUsers)))
+  )
+  private subs: Subscription[] = [];
+  constructor(
+    public webSocketService: WebsocketService,
+    public router: Router,
+    public store: Store,
+    private userService: UserService
+  ) {
 
-  constructor(public webSocketService: WebsocketService, public router: Router, public store: Store) {
   }
 
   ngOnInit() {
-    this.webSocketService.subject.subscribe(msg => {
-      const response = JSON.parse(msg)
+    this.subs.push(this.store.select(selectCurrentUser).subscribe(user => {
+      if (user) {
+        this.user = user;
+      } else if (this.id) {
+        this.userService.getUser(this.id).subscribe(user => {
+          this.store.dispatch(setCurrentUser({user}))
+        })
+      }
+    }));
 
-      const user = response.payload
-      console.error('Failed to load user: ', user.id)
+    this.subs.push(this.webSocketService.subject.subscribe(msg => {
+      if (msg.type === 'SynchronizeUserFinished') {
+        const { user } = msg.payload;
+        this.store.dispatch(setCurrentUser({user}))
 
-      this.store.dispatch(setCurrentUser({user}))
-    })
+      }
+
+      if (msg.type === 'SynchronizeUserFailed') {
+        console.error('Failed to load user: ', msg.payload)
+      }
+    }))
+
   }
 
-  isUserFavorite(favoriteUsers: any) {
-    // @ts-ignore
-    return !!favoriteUsers.find(u => u.id === this.userId)
-  }
-
-  isNotUserFavorite(favoriteUsers: any) {
-    // @ts-ignore
-    return !favoriteUsers.find(u => u.id === this.userId)
+  isUserFavorite(favoriteUsers: number[]) {
+    return favoriteUsers.indexOf(this.user.id) > -1
   }
 
   goBack() {
-    this.router.navigate([])
+    this.router.navigate([''])
   }
 
   synchronizeUser() {
     console.log('starting synchronization')
-    const message = JSON.stringify({
+    const message: WsMsg = {
       type: 'SynchronizeUser',
-      payload: this.userName,
-    })
+      payload: this.user.id
+    }
     this.webSocketService.sendMessage(message)
   }
 
@@ -79,5 +88,10 @@ export class UserComponent {
   addToFavorites(){
     this.store.dispatch(addUserToFavorite({user: this.user}))
 
+  }
+  ngOnDestroy() {
+    this.subs.forEach(sub => {
+      sub?.unsubscribe();
+    })
   }
 }
