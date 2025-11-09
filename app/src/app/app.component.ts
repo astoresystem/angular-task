@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import {WebsocketService} from './services/websocket.service'
 import {Subscription} from 'rxjs'
-
+//@todo standalone: true for AppComponent, for User decide if standalone entry with imports, or separate standalones
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
@@ -11,7 +11,7 @@ import {Subscription} from 'rxjs'
 })
 export class AppComponent {
   title = 'app';
-  private wsSub!: Subscription;
+  private wsSub!: Subscription; //@todo unsubscribe
 
   constructor(private websocketService: WebsocketService) {
   }

@@ -3,6 +3,7 @@
   <h4>Protected projects: {{protectedProjects}}</h4>
   <div class="buttons">
     <button (click)="synchronizeUser()">Synchronize</button>
+<!--    @todo: function call every change detection, can avoid with property/signal/pipe, use @control-flow syntax @if possible-->
     <button *ngIf="isUserFavorite(favoriteUsers$ | async)" (click)="removeFromFavorites()">Remove from favorites</button>
     <button *ngIf="isNotUserFavorite(favoriteUsers$ | async)" (click)="addToFavorites()">Add to favorites</button>
   </div>

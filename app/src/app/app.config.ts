@@ -12,7 +12,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(),
-    provideStore(userReducer),
+    provideStore(userReducer),//@todo {user: userReducer}
     provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() })
 ]
 };

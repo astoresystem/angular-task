@@ -1,7 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import {addUserToFavorite, removeUserFromFavorite, setCurrentUser} from './store.actions'
 import {UserModel} from 'app/user-list/user-list.component'
-
+//@todo typescript the stuff properly without ts-ignore
 export interface State {
   userAmount: number
   currentUser: UserModel
@@ -15,6 +15,7 @@ export const initialState: State = {
   favoriteUsers: [],
 };
 
+//@todo favorite user should be only id, no need to hold shallow object (synchronization, redundant information)
 export const userReducer = createReducer(
   initialState,
   on(setCurrentUser, (state, { user }) => ({

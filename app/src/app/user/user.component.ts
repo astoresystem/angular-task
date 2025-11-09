@@ -13,9 +13,10 @@ import {CommonModule} from '@angular/common'
   templateUrl: 'user.component.html',
   styleUrls: ['user.component.scss'],
   imports: [CommonModule],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush //@todo: premature optimization?
 })
 export class UserComponent {
+  //@todo: can be typescripted user with UserModel instead of bunch of properties
   userName!: any
   protectedProjects: any = 0
   projectsSub!: Subscription
@@ -39,7 +40,9 @@ export class UserComponent {
   }
 
   ngOnInit() {
+    //@todo unsubscribe?
     this.webSocketService.subject.subscribe(msg => {
+      //@todo lets make common handling of message parsing in one place with typescripted WsMsg
       const response = JSON.parse(msg)
 
       const user = response.payload
@@ -53,7 +56,7 @@ export class UserComponent {
     // @ts-ignore
     return !!favoriteUsers.find(u => u.id === this.userId)
   }
-
+//@todo redundant function as isUserFavorite can be easily used
   isNotUserFavorite(favoriteUsers: any) {
     // @ts-ignore
     return !favoriteUsers.find(u => u.id === this.userId)
@@ -65,6 +68,7 @@ export class UserComponent {
 
   synchronizeUser() {
     console.log('starting synchronization')
+    //@todo lets make common handling of message parsing in one place with typescripted WsMsg
     const message = JSON.stringify({
       type: 'SynchronizeUser',
       payload: this.userName,
