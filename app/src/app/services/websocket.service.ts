@@ -4,6 +4,8 @@ import { Observable, Subject } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
+
+//@todo it would be nice to have typescript for messages and string/json handling in one place
 export class WebsocketService {
   private socket!: WebSocket;
   subject = new Subject<string>();

@@ -11,6 +11,7 @@ export class UserService {
 
   constructor(private http: HttpClient) { }
 
+  // @todo: lets typescript request params and response , also use http params option
   getUsers(filter?: string, page?: number, pageSize?: number, sort?: string): Observable<any> {
     let url = `${this.apiURL}?`;
     if (filter) url += `filter=${filter}&`;

@@ -28,6 +28,7 @@ export interface UserModel {
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.scss'],
   imports: [
+    //@todo lets import whole MatTableModule
     MatTable,
     MatColumnDef,
     MatHeaderCell,
@@ -41,10 +42,11 @@ export interface UserModel {
   ],
 })
 export class UserListComponent implements OnInit {
-  users: any
+  users: any //@todo no typescript
 
   private userSub!: Subscription;
   private wsSub!: Subscription;
+  //@todo unsubscribe?
 
   constructor(
     public userService: UserService,
@@ -55,7 +57,7 @@ export class UserListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadUsers();
-
+//@todo duplicated listener , see app.component.ts
     this.wsSub = this.websocketService.connect('ws://localhost:9334/notificationHub').subscribe(msg => {
       console.log("New message:", msg);
     });
